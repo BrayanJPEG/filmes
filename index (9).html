@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineVault — Catálogo de Filmes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b0b0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0eff5;
+    --text-muted: #8a899a;
+    --text-dim: #5a5970;
+    --accent: #c8a96e;
+    --accent-dim: rgba(200,169,110,0.15);
+    --accent-glow: rgba(200,169,110,0.06);
+    --red: #e05c5c;
+    --green: #5bc88f;
+    --blue: #5c8ee0;
+    --purple: #9b7fe8;
+    --pill-bg: rgba(255,255,255,0.05);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11,11,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .logo span { color: var(--accent); }
+  .logo-icon {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+  }
+  .logo-icon svg { width:16px; height:16px; fill:#0b0b0f; }
+
+  nav { display: flex; gap: 0.25rem; margin-left: auto; }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  nav button:hover { color: var(--text); background: var(--pill-bg); }
+  nav button.active { color: var(--accent); background: var(--accent-dim); }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    padding: 8px 12px 8px 36px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--text-dim); }
+  .search-icon {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 15px; height: 15px;
+    fill: none;
+    stroke: var(--text-dim);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,169,110,0.04) 0%, transparent 60%),
+                linear-gradient(225deg, rgba(92,142,224,0.04) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px),
+                      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px);
+  }
+  .hero-inner {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 3.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+  }
+  .hero-text { flex: 1; }
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    margin-bottom: 1rem;
+  }
+  .hero-title em { font-style: normal; color: var(--accent); }
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin-bottom: 1.75rem;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 2rem;
+  }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .hero-posters {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+  .poster-mini {
+    width: 70px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--surface2);
+    transition: transform 0.3s;
+  }
+  .poster-mini:hover { transform: translateY(-6px); }
+  .poster-mini.tall { height: 110px; }
+  .poster-mini.short { height: 90px; }
+  .poster-mini .poster-color {
+    width: 100%;
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+  }
+
+  /* FILTERS BAR */
+  .filters-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .filters-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 56px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters-inner::-webkit-scrollbar { display: none; }
+  .filter-label { font-size: 0.75rem; color: var(--text-dim); flex-shrink: 0; }
+  .filter-btn {
+    background: var(--pill-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    padding: 5px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .filter-btn:hover { border-color: var(--border-hover); color: var(--text); }
+  .filter-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .divider-v { width: 1px; height: 24px; background: var(--border); flex-shrink: 0; }
+  .sort-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    cursor: pointer;
+    outline: none;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .section-count {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  /* FEATURED FILM */
+  .featured-row { margin-bottom: 3rem; }
+  .featured-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .featured-card:hover { border-color: var(--border-hover); }
+  .featured-poster {
+    height: 380px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .featured-badge {
+    position: absolute;
+    top: 14px; left: 14px;
+    background: var(--accent);
+    color: #0b0b0f;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .featured-info {
+    padding: 2rem 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .tag {
+    background: var(--pill-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    color: var(--text-muted);
+  }
+  .featured-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.5rem;
+    line-height: 1.1;
+  }
+  .featured-dir {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .featured-dir span { color: var(--text); }
+  .featured-synopsis {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    max-width: 560px;
+  }
+  .featured-actions { display: flex; gap: 0.75rem; }
+  .btn-primary {
+    background: var(--accent);
+    color: #0b0b0f;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 10px 22px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-ghost {
+    background: var(--pill-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .btn-ghost:hover { border-color: var(--border-hover); }
+  .stars { color: var(--accent); font-size: 0.85rem; letter-spacing: 1px; }
+  .rating-num { font-weight: 600; font-size: 0.85rem; margin-left: 4px; }
+
+  /* GRID */
+  .movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 1rem;
+  }
+
+  .movie-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .movie-card:hover { transform: translateY(-4px); border-color: var(--border-hover); }
+  .movie-card:hover .card-overlay { opacity: 1; }
+
+  .card-poster {
+    height: 270px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11,11,15,0.75);
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .overlay-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 7px 12px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background 0.15s;
+  }
+  .overlay-btn:hover { background: rgba(255,255,255,0.2); }
+  .overlay-btn.fav { padding: 7px 10px; }
+
+  .card-body { padding: 0.85rem; }
+  .card-year { font-size: 0.7rem; color: var(--text-dim); }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 2px 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-genres { display: flex; gap: 4px; flex-wrap: wrap; }
+  .genre-pill {
+    background: var(--pill-bg);
+    border-radius: 20px;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    padding: 2px 7px;
+  }
+  .card-score {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    max-width: 720px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    transform: scale(0.95);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-header {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-poster {
+    height: 260px;
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    overflow: hidden;
+  }
+  .modal-info { display: flex; flex-direction: column; justify-content: center; }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4rem;
+    line-height: 1.15;
+  }
+  .modal-meta { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .modal-synopsis { font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 1rem; }
+  .modal-cast { font-size: 0.82rem; color: var(--text-dim); }
+  .modal-cast strong { color: var(--text-muted); }
+  .modal-body { padding: 1.25rem 1.5rem; }
+  .info-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
+  .info-key { color: var(--text-dim); width: 110px; flex-shrink: 0; }
+  .info-val { color: var(--text-muted); }
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 1rem;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-wrap { position: relative; }
+
+  /* FAVORITES */
+  .fav-dot {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    display: none;
+  }
+  .movie-card.favorited .fav-dot { display: block; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    margin-top: 4rem;
+  }
+
+  @media (max-width: 800px) {
+    .hero-posters { display: none; }
+    .featured-card { grid-template-columns: 1fr; }
+    .featured-poster { height: 220px; }
+    .modal-header { grid-template-columns: 1fr; }
+    .modal-poster { height: 180px; }
+  }
+  @media (max-width: 600px) {
+    .header-inner { gap: 1rem; }
+    nav { display: none; }
+    .movies-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16"><path d="M2 2h5v12H2zM9 2h5v12H9z"/></svg>
+      </div>
+      Cine<span>Vault</span>
+    </a>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar filmes, diretores...">
+    </div>
+    <nav>
+      <button class="active" onclick="filterView('all', this)">Todos</button>
+      <button onclick="filterView('favorites', this)">Favoritos</button>
+      <button onclick="filterView('assistidos', this)">Assistidos</button>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Sua coleção pessoal</p>
+      <h1 class="hero-title">O cinema que<br>você <em>ama</em>,<br>organizado.</h1>
+      <p class="hero-sub">Explore, organize e descubra filmes. Marque favoritos, registre o que assistiu e mergulhe em histórias inesquecíveis.</p>
+      <div class="hero-stats">
+        <div><div class="stat-val" id="totalCount">0</div><div class="stat-label">filmes</div></div>
+        <div><div class="stat-val" id="favCount">0</div><div class="stat-label">favoritos</div></div>
+        <div><div class="stat-val" id="watchedCount">0</div><div class="stat-label">assistidos</div></div>
+      </div>
+    </div>
+    <div class="hero-posters">
+      <div class="poster-mini short"><div class="poster-color" style="background:#1a1226;">🎬</div></div>
+      <div class="poster-mini tall"><div class="poster-color" style="background:#0e1f2a;">🎭</div></div>
+      <div class="poster-mini short"><div class="poster-color" style="background:#1f1209;">🎥</div></div>
+      <div class="poster-mini tall"><div class="poster-color" style="background:#101a10;">🎞</div></div>
+      <div class="poster-mini short"><div class="poster-color" style="background:#1f0e0e;">📽</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters-bar">
+  <div class="filters-inner">
+    <span class="filter-label">Gênero</span>
+    <button class="filter-btn active" onclick="filterGenre('Todos', this)">Todos</button>
+    <button class="filter-btn" onclick="filterGenre('Drama', this)">Drama</button>
+    <button class="filter-btn" onclick="filterGenre('Ação', this)">Ação</button>
+    <button class="filter-btn" onclick="filterGenre('Thriller', this)">Thriller</button>
+    <button class="filter-btn" onclick="filterGenre('Ficção Científica', this)">Ficção Científica</button>
+    <button class="filter-btn" onclick="filterGenre('Crime', this)">Crime</button>
+    <button class="filter-btn" onclick="filterGenre('Comédia', this)">Comédia</button>
+    <button class="filter-btn" onclick="filterGenre('Romance', this)">Romance</button>
+    <button class="filter-btn" onclick="filterGenre('Animação', this)">Animação</button>
+    <button class="filter-btn" onclick="filterGenre('Terror', this)">Terror</button>
+    <div class="divider-v"></div>
+    <select class="sort-select" onchange="sortMovies(this.value)">
+      <option value="rating">Melhor avaliação</option>
+      <option value="year-desc">Mais recente</option>
+      <option value="year-asc">Mais antigo</option>
+      <option value="title">A–Z</option>
+    </select>
+  </div>
+</div>
+
+<main>
+  <!-- FEATURED -->
+  <div class="featured-row">
+    <div class="section-header">
+      <h2 class="section-title">Em destaque</h2>
+    </div>
+    <div class="featured-card" onclick="openModal(0)">
+      <div class="featured-poster" style="background:linear-gradient(145deg,#1a0e0a,#2c1505);">
+        <div class="featured-badge">Destaque</div>
+        🏆
+      </div>
+      <div class="featured-info">
+        <div class="featured-meta">
+          <span class="tag">1994</span>
+          <span class="tag">Drama</span>
+          <span class="tag">Crime</span>
+          <span class="tag">142 min</span>
+          <span class="stars">★★★★★</span><span class="rating-num">9.3</span>
+        </div>
+        <h2 class="featured-title">Um Sonho de Liberdade</h2>
+        <p class="featured-dir">Direção: <span>Frank Darabont</span></p>
+        <p class="featured-synopsis">Andy Dufresne, um banqueiro bem-sucedido, é condenado injustamente por matar sua esposa e seu amante. Dentro da prisão de Shawshank, ele forma uma improvável amizade com Ellis Boyd "Red" Redding e descobre que a esperança é a mais poderosa das forças humanas.</p>
+        <div class="featured-actions">
+          <button class="btn-primary" onclick="event.stopPropagation(); toggleFav(0)">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            Favoritar
+          </button>
+          <button class="btn-ghost" onclick="event.stopPropagation(); toggleWatched(0)">Marcar assistido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="section-header">
+    <h2 class="section-title">Catálogo completo</h2>
+    <span class="section-count" id="gridCount"></span>
+  </div>
+  <div class="movies-grid" id="moviesGrid"></div>
+  <div class="empty" id="emptyState" style="display:none">
+    <div class="empty-icon">🎬</div>
+    <p>Nenhum filme encontrado com esses filtros.</p>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIf(event)">
+  <div class="modal-wrap">
+    <div class="modal" id="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-header">
+        <div class="modal-poster" id="mPoster"></div>
+        <div class="modal-info">
+          <div class="modal-meta" id="mMeta"></div>
+          <h2 class="modal-title" id="mTitle"></h2>
+          <p class="modal-synopsis" id="mSynopsis"></p>
+          <p class="modal-cast" id="mCast"></p>
+          <div style="display:flex;gap:0.6rem;margin-top:0.75rem;">
+            <button class="btn-primary" id="mFavBtn" onclick="toggleFavModal()">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              Favoritar
+            </button>
+            <button class="btn-ghost" id="mWatchBtn" onclick="toggleWatchedModal()">Marcar assistido</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
+  </div>
+</div>
+
+<footer>CineVault &copy; 2025 — Seu catálogo pessoal de cinema</footer>
+
+<script>
+const movies = [
+  {
+    title: "Um Sonho de Liberdade",
+    original: "The Shawshank Redemption",
+    year: 1994,
+    director: "Frank Darabont",
+    genres: ["Drama","Crime"],
+    runtime: 142,
+    rating: 9.3,
+    synopsis: "Andy Dufresne é condenado por um crime que não cometeu. Dentro da prisão de Shawshank, sua amizade com Red e sua esperança inabalável transformam a vida de todos ao redor.",
+    cast: "Tim Robbins, Morgan Freeman, Bob Gunton",
+    poster: "🏆",
+    bg: "linear-gradient(145deg,#1a0e0a,#2c1505)",
+    country: "EUA", language: "Inglês", awards: "7 indicações ao Oscar"
+  },
+  {
+    title: "O Poderoso Chefão",
+    original: "The Godfather",
+    year: 1972,
+    director: "Francis Ford Coppola",
+    genres: ["Drama","Crime"],
+    runtime: 175,
+    rating: 9.2,
+    synopsis: "O patriarca idoso de uma dinastia do crime organizado transfere o controle de seu império para seu filho relutante.",
+    cast: "Marlon Brando, Al Pacino, James Caan",
+    poster: "👑",
+    bg: "linear-gradient(145deg,#0f0a00,#1e1400)",
+    country: "EUA", language: "Inglês", awards: "3 Oscars incluindo Melhor Filme"
+  },
+  {
+    title: "Interestelar",
+    original: "Interstellar",
+    year: 2014,
+    director: "Christopher Nolan",
+    genres: ["Ficção Científica","Drama"],
+    runtime: 169,
+    rating: 8.7,
+    synopsis: "Com a Terra à beira do colapso, um grupo de astronautas viaja por um buraco de minhoca em busca de um novo lar para a humanidade.",
+    cast: "Matthew McConaughey, Anne Hathaway, Jessica Chastain",
+    poster: "🌌",
+    bg: "linear-gradient(145deg,#050515,#0a0a2a)",
+    country: "EUA/Reino Unido", language: "Inglês", awards: "Oscar de Melhores Efeitos Visuais"
+  },
+  {
+    title: "Pulp Fiction",
+    original: "Pulp Fiction",
+    year: 1994,
+    director: "Quentin Tarantino",
+    genres: ["Crime","Thriller"],
+    runtime: 154,
+    rating: 8.9,
+    synopsis: "As vidas de dois assassinos da máfia, um boxeador, um gângster e sua esposa, e um par de bandidos de lanchonete se entrelaçam em quatro histórias de violência e redenção.",
+    cast: "John Travolta, Uma Thurman, Samuel L. Jackson",
+    poster: "🎰",
+    bg: "linear-gradient(145deg,#1a0008,#2a0010)",
+    country: "EUA", language: "Inglês", awards: "Palma de Ouro em Cannes, 7 indicações ao Oscar"
+  },
+  {
+    title: "Parasita",
+    original: "Gisaengchung",
+    year: 2019,
+    director: "Bong Joon-ho",
+    genres: ["Drama","Thriller","Crime"],
+    runtime: 132,
+    rating: 8.5,
+    synopsis: "Uma família desempregada planeja cuidadosamente se infiltrar na vida de uma família rica de Seul, com consequências surpreendentes e explosivas.",
+    cast: "Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong",
+    poster: "🏠",
+    bg: "linear-gradient(145deg,#0a1a0a,#0f2a0f)",
+    country: "Coreia do Sul", language: "Coreano", awards: "4 Oscars incluindo Melhor Filme"
+  },
+  {
+    title: "Clube da Luta",
+    original: "Fight Club",
+    year: 1999,
+    director: "David Fincher",
+    genres: ["Drama","Thriller"],
+    runtime: 139,
+    rating: 8.8,
+    synopsis: "Um insone desiludido e um vendedor carismático de sabão formam um clube de luta clandestino que evolui para algo muito mais perturbador.",
+    cast: "Brad Pitt, Edward Norton, Helena Bonham Carter",
+    poster: "👊",
+    bg: "linear-gradient(145deg,#150505,#250a0a)",
+    country: "EUA", language: "Inglês", awards: "Indicado ao Oscar de Edição"
+  },
+  {
+    title: "Cidade de Deus",
+    original: "Cidade de Deus",
+    year: 2002,
+    director: "Fernando Meirelles",
+    genres: ["Crime","Drama"],
+    runtime: 130,
+    rating: 8.6,
+    synopsis: "Na violenta favela carioca Cidade de Deus, a amizade entre Buscapé e Dadinho mostra dois caminhos opostos na luta pela sobrevivência.",
+    cast: "Alexandre Rodrigues, Leandro Firmino, Phellipe Haagensen",
+    poster: "🌆",
+    bg: "linear-gradient(145deg,#1a1000,#2a1a00)",
+    country: "Brasil", language: "Português", awards: "4 indicações ao Oscar"
+  },
+  {
+    title: "Matrix",
+    original: "The Matrix",
+    year: 1999,
+    director: "Lana e Lilly Wachowski",
+    genres: ["Ficção Científica","Ação"],
+    runtime: 136,
+    rating: 8.7,
+    synopsis: "Um hacker descobre que a realidade como conhecemos é uma simulação criada por máquinas, e é recrutado para uma guerra de resistência.",
+    cast: "Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss",
+    poster: "💊",
+    bg: "linear-gradient(145deg,#001a00,#002a00)",
+    country: "EUA/Austrália", language: "Inglês", awards: "4 Oscars incluindo Melhores Efeitos Visuais"
+  },
+  {
+    title: "Whiplash",
+    original: "Whiplash",
+    year: 2014,
+    director: "Damien Chazelle",
+    genres: ["Drama"],
+    runtime: 106,
+    rating: 8.5,
+    synopsis: "Um jovem baterista ambicioso busca a perfeição sob o comando de um instrutor de jazz brutal e implacável no conservatório mais importante dos EUA.",
+    cast: "Miles Teller, J.K. Simmons, Paul Reiser",
+    poster: "🥁",
+    bg: "linear-gradient(145deg,#0a0a1a,#15152a)",
+    country: "EUA", language: "Inglês", awards: "3 Oscars incluindo Melhor Ator Coadjuvante"
+  },
+  {
+    title: "Gladiador",
+    original: "Gladiator",
+    year: 2000,
+    director: "Ridley Scott",
+    genres: ["Ação","Drama"],
+    runtime: 155,
+    rating: 8.5,
+    synopsis: "Um general romano traído é reduzido à escravidão e se torna um gladiador gladiador gladiador gladiador famoso, prometendo se vingar do imperador que assassinou sua família.",
+    cast: "Russell Crowe, Joaquin Phoenix, Connie Nielsen",
+    poster: "⚔️",
+    bg: "linear-gradient(145deg,#1a0f00,#2a1800)",
+    country: "EUA/Reino Unido", language: "Inglês", awards: "5 Oscars incluindo Melhor Filme"
+  },
+  {
+    title: "Coringa",
+    original: "Joker",
+    year: 2019,
+    director: "Todd Phillips",
+    genres: ["Crime","Drama","Thriller"],
+    runtime: 122,
+    rating: 8.4,
+    synopsis: "Arthur Fleck, um comediante fracassado, descobre a loucura e a violência ao ser rejeitado pela sociedade e se transforma no Coringa.",
+    cast: "Joaquin Phoenix, Robert De Niro, Zazie Beetz",
+    poster: "🃏",
+    bg: "linear-gradient(145deg,#1a0800,#2a1000)",
+    country: "EUA", language: "Inglês", awards: "2 Oscars incluindo Melhor Ator"
+  },
+  {
+    title: "A Origem",
+    original: "Inception",
+    year: 2010,
+    director: "Christopher Nolan",
+    genres: ["Ficção Científica","Ação","Thriller"],
+    runtime: 148,
+    rating: 8.8,
+    synopsis: "Um ladrão especializado em roubar segredos do subconsciente recebe a missão inversa: plantar uma ideia na mente de um alvo.",
+    cast: "Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page",
+    poster: "🌀",
+    bg: "linear-gradient(145deg,#080820,#101035)",
+    country: "EUA/Reino Unido", language: "Inglês", awards: "4 Oscars"
+  },
+  {
+    title: "1917",
+    original: "1917",
+    year: 2019,
+    director: "Sam Mendes",
+    genres: ["Drama","Ação"],
+    runtime: 119,
+    rating: 8.3,
+    synopsis: "Durante a Primeira Guerra Mundial, dois soldados britânicos recebem uma missão suicida: atravessar território inimigo para entregar uma mensagem que salvará 1.600 vidas.",
+    cast: "George MacKay, Dean-Charles Chapman, Mark Strong",
+    poster: "🎖️",
+    bg: "linear-gradient(145deg,#101008,#1a1a08)",
+    country: "Reino Unido/EUA", language: "Inglês", awards: "3 Oscars incluindo Melhor Fotografia"
+  },
+  {
+    title: "Forrest Gump",
+    original: "Forrest Gump",
+    year: 1994,
+    director: "Robert Zemeckis",
+    genres: ["Drama","Romance","Comédia"],
+    runtime: 142,
+    rating: 8.8,
+    synopsis: "A vida extraordinária de um homem simples do Alabama que, sem saber, influencia alguns dos eventos históricos mais marcantes da segunda metade do século XX.",
+    cast: "Tom Hanks, Robin Wright, Gary Sinise",
+    poster: "🍫",
+    bg: "linear-gradient(145deg,#0a1500,#101e00)",
+    country: "EUA", language: "Inglês", awards: "6 Oscars incluindo Melhor Filme"
+  },
+  {
+    title: "O Senhor dos Anéis: A Sociedade do Anel",
+    original: "The Lord of the Rings: The Fellowship of the Ring",
+    year: 2001,
+    director: "Peter Jackson",
+    genres: ["Ficção Científica","Ação"],
+    runtime: 178,
+    rating: 8.8,
+    synopsis: "Um hobbit ingênuo e seus companheiros embarcam em uma jornada épica para destruir o Um Anel e salvar a Terra Média.",
+    cast: "Elijah Wood, Ian McKellen, Viggo Mortensen",
+    poster: "💍",
+    bg: "linear-gradient(145deg,#0a1500,#0f1f00)",
+    country: "Nova Zelândia/EUA", language: "Inglês", awards: "4 Oscars"
+  },
+  {
+    title: "Oldboy",
+    original: "Oldeuboi",
+    year: 2003,
+    director: "Park Chan-wook",
+    genres: ["Thriller","Drama","Mistério"],
+    runtime: 120,
+    rating: 8.4,
+    synopsis: "Um homem é aprisionado por 15 anos sem motivo aparente. Quando libertado, tem apenas 5 dias para descobrir o porquê de seu cativeiro.",
+    cast: "Choi Min-sik, Yoo Ji-tae, Kang Hye-jung",
+    poster: "🪙",
+    bg: "linear-gradient(145deg,#100510,#1a0a1a)",
+    country: "Coreia do Sul", language: "Coreano", awards: "Grand Prix em Cannes"
+  },
+  {
+    title: "Amadeus",
+    original: "Amadeus",
+    year: 1984,
+    director: "Miloš Forman",
+    genres: ["Drama","Biografia"],
+    runtime: 160,
+    rating: 8.4,
+    synopsis: "Antonio Salieri, compositor medíocre, narra sua obsessão e inveja pelo gênio de Wolfgang Amadeus Mozart.",
+    cast: "F. Murray Abraham, Tom Hulce, Elizabeth Berridge",
+    poster: "🎹",
+    bg: "linear-gradient(145deg,#150a00,#220f00)",
+    country: "EUA/Tchecoslováquia", language: "Inglês", awards: "8 Oscars incluindo Melhor Filme"
+  },
+  {
+    title: "Trainspotting",
+    original: "Trainspotting",
+    year: 1996,
+    director: "Danny Boyle",
+    genres: ["Drama","Crime"],
+    runtime: 93,
+    rating: 8.1,
+    synopsis: "Mark Renton e seus amigos viciados em heroína tentam escapar da pobreza e das drogas nas ruas de Edimburgo.",
+    cast: "Ewan McGregor, Ewen Bremner, Jonny Lee Miller",
+    poster: "💉",
+    bg: "linear-gradient(145deg,#050010,#0a001e)",
+    country: "Reino Unido", language: "Inglês", awards: "Indicado ao Oscar de Roteiro"
+  },
+  {
+    title: "Toy Story",
+    original: "Toy Story",
+    year: 1995,
+    director: "John Lasseter",
+    genres: ["Animação","Comédia"],
+    runtime: 81,
+    rating: 8.3,
+    synopsis: "O cowboy Woody fica com ciúmes quando um novo brinquedo espacial, Buzz Lightyear, ameaça seu posto de favorito de Andy.",
+    cast: "Tom Hanks (voz), Tim Allen (voz)",
+    poster: "🤠",
+    bg: "linear-gradient(145deg,#001520,#001e30)",
+    country: "EUA", language: "Inglês", awards: "Oscar Especial de Inovação"
+  },
+  {
+    title: "Shining",
+    original: "The Shining",
+    year: 1980,
+    director: "Stanley Kubrick",
+    genres: ["Terror","Drama","Thriller"],
+    runtime: 146,
+    rating: 8.4,
+    synopsis: "Um escritor aceita um emprego de zelador num hotel isolado com sua família durante o inverno. À medida que a loucura cresce, começa a aterrorizar os seus.",
+    cast: "Jack Nicholson, Shelley Duvall, Danny Lloyd",
+    poster: "🪓",
+    bg: "linear-gradient(145deg,#1a0005,#2a000a)",
+    country: "EUA/Reino Unido", language: "Inglês", awards: "2 indicações ao Razzie (polêmica)"
+  },
+  {
+    title: "Corra!",
+    original: "Get Out",
+    year: 2017,
+    director: "Jordan Peele",
+    genres: ["Terror","Thriller","Mistério"],
+    runtime: 104,
+    rating: 7.7,
+    synopsis: "Um homem negro visita a família da namorada branca e descobre segredos perturbadores que ameaçam sua vida.",
+    cast: "Daniel Kaluuya, Allison Williams, Bradley Whitford",
+    poster: "😱",
+    bg: "linear-gradient(145deg,#0f0f00,#1a1a00)",
+    country: "EUA", language: "Inglês", awards: "Oscar de Melhor Roteiro Original"
+  },
+  {
+    title: "Her",
+    original: "Her",
+    year: 2013,
+    director: "Spike Jonze",
+    genres: ["Ficção Científica","Romance","Drama"],
+    runtime: 126,
+    rating: 8.0,
+    synopsis: "Um homem solitário desenvolve um relacionamento afetivo profundo com um sistema operacional de inteligência artificial.",
+    cast: "Joaquin Phoenix, Scarlett Johansson (voz), Amy Adams",
+    poster: "🤍",
+    bg: "linear-gradient(145deg,#1a0800,#280c00)",
+    country: "EUA", language: "Inglês", awards: "Oscar de Melhor Roteiro Original"
+  },
+  {
+    title: "Moonlight",
+    original: "Moonlight",
+    year: 2016,
+    director: "Barry Jenkins",
+    genres: ["Drama","Romance"],
+    runtime: 111,
+    rating: 7.4,
+    synopsis: "A vida de um jovem negro do Miami é acompanhada em três capítulos: infância, adolescência e vida adulta, explorando identidade e descoberta.",
+    cast: "Trevante Rhodes, André Holland, Janelle Monáe",
+    poster: "🌙",
+    bg: "linear-gradient(145deg,#000815,#001025)",
+    country: "EUA", language: "Inglês", awards: "3 Oscars incluindo Melhor Filme"
+  },
+  {
+    title: "Velozes e Furiosos 7",
+    original: "Furious 7",
+    year: 2015,
+    director: "James Wan",
+    genres: ["Ação"],
+    runtime: 137,
+    rating: 7.1,
+    synopsis: "Dom Toretto e sua equipe enfrentam um perigoso mercenário enquanto tentam salvar o filho do Capitão Hobbs.",
+    cast: "Vin Diesel, Paul Walker, Dwayne Johnson",
+    poster: "🏎️",
+    bg: "linear-gradient(145deg,#150a00,#231000)",
+    country: "EUA", language: "Inglês", awards: "Maior bilheteria da franquia"
+  },
+];
+
+let favorites = JSON.parse(localStorage.getItem('cvFav') || '[]');
+let watched = JSON.parse(localStorage.getItem('cvWatch') || '[]');
+let currentFilter = 'all';
+let currentGenre = 'Todos';
+let currentSort = 'rating';
+let searchQuery = '';
+let currentModalIdx = null;
+
+function save() {
+  localStorage.setItem('cvFav', JSON.stringify(favorites));
+  localStorage.setItem('cvWatch', JSON.stringify(watched));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('totalCount').textContent = movies.length;
+  document.getElementById('favCount').textContent = favorites.length;
+  document.getElementById('watchedCount').textContent = watched.length;
+}
+
+function getFiltered() {
+  let list = movies.map((m,i) => ({...m, idx: i}));
+
+  if (currentFilter === 'favorites') list = list.filter(m => favorites.includes(m.idx));
+  if (currentFilter === 'assistidos') list = list.filter(m => watched.includes(m.idx));
+
+  if (currentGenre !== 'Todos') list = list.filter(m => m.genres.includes(currentGenre));
+
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(m =>
+      m.title.toLowerCase().includes(q) ||
+      m.director.toLowerCase().includes(q) ||
+      m.genres.some(g => g.toLowerCase().includes(q)) ||
+      String(m.year).includes(q)
+    );
+  }
+
+  list.sort((a,b) => {
+    if (currentSort === 'rating') return b.rating - a.rating;
+    if (currentSort === 'year-desc') return b.year - a.year;
+    if (currentSort === 'year-asc') return a.year - b.year;
+    if (currentSort === 'title') return a.title.localeCompare(b.title,'pt-BR');
+  });
+
+  return list;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('moviesGrid');
+  const empty = document.getElementById('emptyState');
+  const countEl = document.getElementById('gridCount');
+  const list = getFiltered();
+
+  countEl.textContent = `${list.length} filmes`;
+
+  if (!list.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = list.map(m => `
+    <div class="movie-card${favorites.includes(m.idx)?' favorited':''}" onclick="openModal(${m.idx})">
+      <div class="fav-dot"></div>
+      <div class="card-poster" style="background:${m.bg}">
+        <span style="font-size:3.2rem">${m.poster}</span>
+        <div class="card-overlay">
+          <button class="overlay-btn" onclick="event.stopPropagation();toggleFav(${m.idx});renderGrid()">
+            ${favorites.includes(m.idx)?'💛 Salvo':'🤍 Fav'}
+          </button>
+          <button class="overlay-btn" onclick="event.stopPropagation();toggleWatched(${m.idx});renderGrid()">
+            ${watched.includes(m.idx)?'✅':'👁 Ver'}
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-year">${m.year} · ${m.runtime}min</div>
+        <div class="card-title">${m.title}</div>
+        <div class="card-footer">
+          <div class="card-genres">${m.genres.slice(0,2).map(g=>`<span class="genre-pill">${g}</span>`).join('')}</div>
+          <span class="card-score">★ ${m.rating}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterView(view, btn) {
+  currentFilter = view;
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+function filterGenre(genre, btn) {
+  currentGenre = genre;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+function sortMovies(val) {
+  currentSort = val;
+  renderGrid();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderGrid();
+});
+
+function toggleFav(idx) {
+  const i = favorites.indexOf(idx);
+  if (i > -1) favorites.splice(i,1);
+  else favorites.push(idx);
+  save();
+  renderGrid();
+}
+
+function toggleWatched(idx) {
+  const i = watched.indexOf(idx);
+  if (i > -1) watched.splice(i,1);
+  else watched.push(idx);
+  save();
+  renderGrid();
+}
+
+function openModal(idx) {
+  currentModalIdx = idx;
+  const m = movies[idx];
+  const overlay = document.getElementById('modalOverlay');
+
+  document.getElementById('mPoster').style.cssText = `background:${m.bg};height:260px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:4rem;`;
+  document.getElementById('mPoster').textContent = m.poster;
+  document.getElementById('mTitle').textContent = m.title;
+  document.getElementById('mMeta').innerHTML = [
+    `<span class="tag">${m.year}</span>`,
+    ...m.genres.map(g => `<span class="tag">${g}</span>`),
+    `<span class="tag">${m.runtime} min</span>`,
+    `<span class="stars">★ ${m.rating}</span>`
+  ].join('');
+  document.getElementById('mSynopsis').textContent = m.synopsis;
+  document.getElementById('mCast').innerHTML = `<strong>Elenco:</strong> ${m.cast}`;
+
+  document.getElementById('mBody').innerHTML = `
+    <div class="info-row"><span class="info-key">Direção</span><span class="info-val">${m.director}</span></div>
+    <div class="info-row"><span class="info-key">Título original</span><span class="info-val">${m.original}</span></div>
+    <div class="info-row"><span class="info-key">País</span><span class="info-val">${m.country}</span></div>
+    <div class="info-row"><span class="info-key">Idioma</span><span class="info-val">${m.language}</span></div>
+    <div class="info-row"><span class="info-key">Prêmios</span><span class="info-val">${m.awards}</span></div>
+    <div class="info-row"><span class="info-key">Status</span><span class="info-val">${watched.includes(idx)?' ✅ Assistido':'Não assistido'} · ${favorites.includes(idx)?'💛 Favorito':'Não favoritado'}</span></div>
+  `;
+
+  updateModalBtns();
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function updateModalBtns() {
+  const idx = currentModalIdx;
+  const fb = document.getElementById('mFavBtn');
+  const wb = document.getElementById('mWatchBtn');
+  if (favorites.includes(idx)) { fb.textContent = '💛 Favoritado'; }
+  else { fb.innerHTML = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Favoritar'; }
+  wb.textContent = watched.includes(idx) ? '✅ Assistido' : 'Marcar assistido';
+}
+
+function toggleFavModal() {
+  toggleFav(currentModalIdx);
+  updateModalBtns();
+  openModal(currentModalIdx);
+}
+
+function toggleWatchedModal() {
+  toggleWatched(currentModalIdx);
+  updateModalBtns();
+  openModal(currentModalIdx);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  currentModalIdx = null;
+}
+
+function closeModalIf(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+updateStats();
+renderGrid();
+</script>
+</body>
+</html>
